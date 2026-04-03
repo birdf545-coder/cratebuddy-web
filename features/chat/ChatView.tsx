@@ -3,26 +3,8 @@
 import { useState, useRef, useEffect } from 'react'
 import { Send, Mic, MicOff, Disc3, Music2, Zap } from 'lucide-react'
 
-interface Message {
-  id: string
-  role: 'user' | 'assistant'
-  content: string
-  timestamp: Date
-}
-
-const WELCOME_MSG: Message = {
-  id: '0',
-  role: 'assistant',
-  content: "Welcome to Crate Buddy 🎛️\n\nI'm your AI DJ assistant. I can help you:\n\n• **Research** new tracks, labels, and artists\n• **Build playlists** by BPM, key, genre, or mood\n• **Find purchase links** across Beatport, Discogs, and Bandcamp\n• **Organize your library** and sync with Rekordbox\n\nWhat do you want to dig into today?",
-  timestamp: new Date(),
-}
-
-const SUGGESTIONS = [
-  "Build a 130 BPM Dub Techno playlist",
-  "What did Surgeon release in the last 3 months?",
-  "Find harmonically compatible tracks for 6A",
-  "Search Bandcamp for new Detroit Electro",
-]
+import type { ChatMessage } from '@/lib/types/domain'
+import { chatSuggestions, welcomeMessage } from '@/features/chat/mock'
 
 function formatContent(text: string) {
   const lines = text.split('\n')
@@ -38,7 +20,7 @@ function formatContent(text: string) {
 }
 
 export default function ChatView() {
-  const [messages, setMessages] = useState<Message[]>([WELCOME_MSG])
+  const [messages, setMessages] = useState<ChatMessage[]>([welcomeMessage])
   const [input, setInput] = useState('')
   const [recording, setRecording] = useState(false)
   const [typing, setTyping] = useState(false)
@@ -50,7 +32,7 @@ export default function ChatView() {
 
   const sendMessage = async (text: string) => {
     if (!text.trim()) return
-    const userMsg: Message = {
+    const userMsg: ChatMessage = {
       id: Date.now().toString(),
       role: 'user',
       content: text.trim(),
@@ -62,7 +44,7 @@ export default function ChatView() {
 
     // Simulated response
     await new Promise(r => setTimeout(r, 1200 + Math.random() * 800))
-    const botMsg: Message = {
+    const botMsg: ChatMessage = {
       id: (Date.now() + 1).toString(),
       role: 'assistant',
       content: `Got it. Working on: **"${text.trim()}"**\n\nThis feature is coming soon — the AI research engine is being connected. Stay tuned.`,
@@ -189,7 +171,7 @@ export default function ChatView() {
               Try asking
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-              {SUGGESTIONS.map(s => (
+              {chatSuggestions.map(s => (
                 <button
                   key={s}
                   onClick={() => sendMessage(s)}
